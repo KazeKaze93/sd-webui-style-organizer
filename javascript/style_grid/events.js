@@ -53,6 +53,9 @@ import {
     initSGFrame,
     ensureSGFramesOnce,
 } from "./handlers/iframe.js";
+import {
+    startPromptSync,
+} from "./handlers/prompt-sync.js";
 
 function init() {
         let observer = null;
@@ -67,6 +70,7 @@ function init() {
             if (t1 && t2) {
                 stopObserver(); // ← kill observer once both buttons are alive
                 startPolling();
+                startPromptSync();
                 return true;
             }
             return false;

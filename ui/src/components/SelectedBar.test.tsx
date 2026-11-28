@@ -261,6 +261,17 @@ describe('selection tray', () => {
     expect(labelsIn('selected styles')).toEqual(['B', 'C', 'D', 'A', 'E'])
   })
 
+  it('a slice of one style is labelled with its name, larger slices with their count', async () => {
+    const styles = ['BODY_A', 'BODY_B'].map(style)
+    setSelection(styles, [
+      { category: 'body', spec: 'A' },
+      { category: 'body', spec: 'B' },
+      { category: 'body', spec: 'A,B' },
+    ])
+    await render(<SelectedBar />)
+    expect(labelsIn('active wildcards')).toEqual(['body: A', 'body: B', 'body (2)'])
+  })
+
   it('wildcard chips reorder by pointer and by keyboard and emit SG_REORDER_WILDCARDS', async () => {
     const refs = wildcards()
     setSelection([], refs)

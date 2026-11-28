@@ -89,7 +89,10 @@ export function SelectedBar() {
       ? category
       : isEmptyFallback
         ? `${category} (falls back to all)`
-        : `${category} (${count})`
+        // One style: its name, so two single-style chips of one category differ.
+        : count === 1
+          ? `${category}: ${displayName(names[0])}`
+          : `${category} (${count})`
 
     const sliceTitle = spec === ''
       ? undefined

@@ -141,6 +141,8 @@ function setPromptValue(el, value) {
         } else {
             el.value = value;
         }
+        // Lets handlers/prompt-sync.js tell Style Grid's own writes from hand edits.
+        el.__sgHostValue = el.value;
         el.dispatchEvent(new InputEvent("input", {
             bubbles: true,
             inputType: "insertText",

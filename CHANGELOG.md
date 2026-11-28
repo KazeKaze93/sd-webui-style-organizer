@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [5.6.0] - 2026-11-29
+
+### Added
+
+- **Chips follow the prompt:** edit, erase or paste the prompt by hand, or bring it in with Send to txt2img or pasted infotext, and the selection tray follows within a moment. A style leaves the selection when all the tags it added to the positive prompt are gone. A style from the active pack joins it when its whole text, positive and negative, is in the prompt; with All Sources, a name found in more than one pack is not picked up, and a match that is part of a larger one is left out. Wildcard chips follow the `{sg:…}` tokens in the text.
+
+### Changed
+
+- **img2img source:** img2img uses the txt2img source until you pick one in the img2img panel (All Sources counts as a pick). Before, img2img stayed on All Sources and `{sg:…}` wildcards there drew same-named styles from every pack.
+- **Wildcard chips for one style** show its name: `accessory: Bangles Stacked` instead of `accessory (1)`, so several of them in one category can be told apart.
+
+### Fixed
+
+- **✕ and reorder on a style whose tags are no longer side by side** in the prompt: ✕ left the text in place and reorder added it a second time. The tags are now removed one by one.
+
+Compatibility: AUTOMATIC1111 1.1.0+, Forge, reForge; style packs, presets and favorites are unchanged. Styles from the active pack whose text you type by hand now show as selected, single-tag styles included (Girl, whose prompt is `1girl`, is selected whenever `1girl` is in the prompt).
+
 ## [5.5.0] - 2026-11-23
 
 ### Added

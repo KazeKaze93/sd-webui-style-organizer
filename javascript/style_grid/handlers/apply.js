@@ -12,6 +12,7 @@ import {
     stripWrapOrTagsFromText,
     setPromptValue,
 } from "../prompt-utils.js";
+import { removeTemplateTags } from "../prompt-presence.js";
 import {
     qs,
     syncSelectionChrome,
@@ -182,7 +183,7 @@ function stripLiveApplyFromTextareas(tabName, styleName, record) {
             }
             setPromptValue(promptEl, current);
         } else if (record.prompt) {
-            setPromptValue(promptEl, removeSubstringFromPrompt(promptEl.value, record.prompt));
+            setPromptValue(promptEl, removeRecordTags(promptEl.value, record.prompt));
         }
 
         if (record.negWrapTemplate && record.originalNeg !== null && record.originalNeg !== undefined) {
@@ -198,8 +199,20 @@ function stripLiveApplyFromTextareas(tabName, styleName, record) {
             }
             setPromptValue(negEl, currentNeg);
         } else if (record.negative) {
-            setPromptValue(negEl, removeSubstringFromPrompt(negEl.value, record.negative));
+            setPromptValue(negEl, removeRecordTags(negEl.value, record.negative));
         }
+    }
+
+/** The applied tags as one block when they are still contiguous; tag by tag when the
+ * user moved them or the style was picked up from typed text (handlers/prompt-sync.js). */
+function removeRecordTags(text, tags) {
+        if (text.indexOf(tags) !== -1) return removeSubstringFromPrompt(text, tags);
+        return removeTemplateTags(text, tags);
+    }
+
+function unwindRecordText(text, wrapTemplate, tags) {
+        if (wrapTemplate || !tags) return stripWrapOrTagsFromText(text, wrapTemplate, tags);
+        return removeRecordTags(text || "", tags);
     }
 
 function unapplyStyle(tabName, styleName, sourceFile) {
@@ -268,8 +281,8 @@ function rebuildPromptFromOrder(tabName) {
             var unwindName = nest[i];
             var unwindRec = state[tabName].applied.get(unwindName);
             if (!unwindRec) continue;
-            p = stripWrapOrTagsFromText(p, unwindRec.wrapTemplate, unwindRec.prompt);
-            n = stripWrapOrTagsFromText(n, unwindRec.negWrapTemplate, unwindRec.negative);
+            p = unwindRecordText(p, unwindRec.wrapTemplate, unwindRec.prompt);
+            n = unwindRecordText(n, unwindRec.negWrapTemplate, unwindRec.negative);
         }
 
         // Re-append in the new selectedOrder (filtered to still-applied styles).

@@ -21,7 +21,7 @@ const GALLERY_H = 146 + GALLERY_LABEL_HEIGHT_PX
 function style(overrides: Partial<Style> = {}): Style {
   return {
     name: 'BODY_Tall_Amazon',
-    source_file: 'webui/styles_nsfw_core.csv',
+    source_file: 'webui/styles_core.csv',
     prompt: 'tall',
     negative_prompt: '',
     description: '',
@@ -267,7 +267,7 @@ describe('gallery tile: star and ⋯', () => {
     expect(name.textContent).toBe('Tall Amazon')
     expect(name.className).toContain('font-semibold')
     expect(name.className).toContain('text-sm')
-    expect(source.textContent).toBe('styles_nsfw_core.csv')
+    expect(source.textContent).toBe('styles_core.csv')
     expect(source.className).toContain('font-mono')
     expect(source.className).toContain('text-xs')
     expect(source.className).toContain('text-sg-muted')

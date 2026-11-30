@@ -16,7 +16,7 @@ vi.mock('../bridge', async () => {
 })
 
 const FAVORITES = '★ Favorites'
-const CORE = 'webui/styles_nsfw_core.csv'
+const CORE = 'webui/styles_core.csv'
 const OTHER = 'webui/styles_other.csv'
 
 const style = (name: string, source_file: string, category: string): Style => ({
@@ -168,7 +168,7 @@ describe('grid empty states', () => {
 
   it('case 5: search and source; the source shows as its short label, never a path', async () => {
     await render({ search: 'gloev', activeSource: CORE })
-    expect(title()).toBe('Nothing matches “gloev” in styles_nsfw_core')
+    expect(title()).toBe('Nothing matches “gloev” in styles_core')
     expect(empty()!.textContent).not.toContain('/')
     expect(empty()!.textContent).not.toContain('.csv')
     expect(actionList()).toEqual([['Search all sources', 'primary'], ['Clear search', 'secondary']])
@@ -178,7 +178,7 @@ describe('grid empty states', () => {
 
   it('case 5: source and category', async () => {
     await render({ activeSource: CORE, activeCategory: 'ACCESSORY' })
-    expect(title()).toBe('No styles in styles_nsfw_core for ACCESSORY')
+    expect(title()).toBe('No styles in styles_core for ACCESSORY')
     expect(actionList()).toEqual([['Search all sources', 'primary'], ['Show all categories', 'secondary']])
     await press('Show all categories')
     expect(useStylesStore.getState().activeCategory).toBeNull()
@@ -186,7 +186,7 @@ describe('grid empty states', () => {
 
   it('case 5: search, source and category together', async () => {
     await render({ search: 'gloev', activeSource: CORE, activeCategory: 'BODY' })
-    expect(title()).toBe('Nothing matches “gloev” in styles_nsfw_core for BODY')
+    expect(title()).toBe('Nothing matches “gloev” in styles_core for BODY')
     expect(actionList()).toEqual([
       ['Search all sources', 'primary'],
       ['Clear search', 'secondary'],

@@ -118,22 +118,22 @@ def test_select_slice_exclude_entries_subtract_from_full_category():
 
 
 def test_select_slice_glob_include_selects_every_name_under_root():
-    candidates = _styles_from_names(["BODY_Male_A", "BODY_Male_BBC", "BODY_Female_A"])
+    candidates = _styles_from_names(["BODY_Male_A", "BODY_Male_Slim", "BODY_Female_A"])
     result = select_slice(candidates, "body", "Male_*")
-    assert [s["name"] for s in result] == ["BODY_Male_A", "BODY_Male_BBC"]
+    assert [s["name"] for s in result] == ["BODY_Male_A", "BODY_Male_Slim"]
 
 
 def test_select_slice_glob_exclude_removes_every_name_under_root():
-    candidates = _styles_from_names(["BODY_Male_A", "BODY_Male_BBC", "BODY_Female_A"])
+    candidates = _styles_from_names(["BODY_Male_A", "BODY_Male_Slim", "BODY_Female_A"])
     result = select_slice(candidates, "body", "-Male_*")
     assert [s["name"] for s in result] == ["BODY_Female_A"]
 
 
 def test_select_slice_include_and_exclude_combined():
     candidates = _styles_from_names(
-        ["BODY_Male_A", "BODY_Male_BBC", "BODY_Male_B", "BODY_Female_A"]
+        ["BODY_Male_A", "BODY_Male_Slim", "BODY_Male_B", "BODY_Female_A"]
     )
-    result = select_slice(candidates, "body", "Male_*,-Male_BBC")
+    result = select_slice(candidates, "body", "Male_*,-Male_Slim")
     assert [s["name"] for s in result] == ["BODY_Male_A", "BODY_Male_B"]
 
 

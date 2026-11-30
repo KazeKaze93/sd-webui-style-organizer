@@ -79,24 +79,24 @@ def _prod_replace_thumb(path: Path, payload: bytes):
 def test_hash_keys_differ_across_source_files(thumbs_dir, tmp_path):
     a = str(tmp_path / "pony.csv")
     b = str(tmp_path / "illustrious.csv")
-    name = "BASE_Anti_Futa"
+    name = "BASE_Anti_3D"
     assert sg_thumbs.thumbnail_hash_key(name, a) != sg_thumbs.thumbnail_hash_key(name, b)
     assert sg_thumbs.thumbnail_hash_key(name, a) != sg_thumbs.legacy_thumbnail_stem(name)
 
 
-def test_furry_futa_labeled_styles_are_independent(thumbs_dir, tmp_path):
+def test_family_labeled_styles_are_independent(thumbs_dir, tmp_path):
     src = str(tmp_path / "pack.csv")
     keys = {
         sg_thumbs.thumbnail_hash_key("BODY_Ears", src),
-        sg_thumbs.thumbnail_hash_key("BODY_FURRY_Ears", src),
-        sg_thumbs.thumbnail_hash_key("BODY_FUTA_Ears", src),
+        sg_thumbs.thumbnail_hash_key("BODY_CHIBI_Ears", src),
+        sg_thumbs.thumbnail_hash_key("BODY_ELF_Ears", src),
     }
     assert len(keys) == 3
     legacy_base = _write_legacy(thumbs_dir, "BODY_Ears", b"BASE")
     styles = [
         {"name": "BODY_Ears", "source_file": src, "prompt": "ears", "negative_prompt": ""},
         {
-            "name": "BODY_FURRY_Ears",
+            "name": "BODY_CHIBI_Ears",
             "source_file": src,
             "prompt": "animal ears",
             "negative_prompt": "",
@@ -105,7 +105,7 @@ def test_furry_futa_labeled_styles_are_independent(thumbs_dir, tmp_path):
     result = sg_thumbs.migrate_legacy_thumbnails(styles)
     assert result["migrated"] == 1
     assert Path(sg_thumbs.get_thumbnail_path("BODY_Ears", src)).read_bytes() == b"BASE"
-    assert not Path(sg_thumbs.get_thumbnail_path("BODY_FURRY_Ears", src)).exists()
+    assert not Path(sg_thumbs.get_thumbnail_path("BODY_CHIBI_Ears", src)).exists()
     assert legacy_base.exists()
 
 
@@ -160,11 +160,11 @@ def test_migrate_diverging_multi_file_does_not_guess(thumbs_dir, tmp_path):
 
 
 def test_migrate_renamed_old_name_needs_regeneration(thumbs_dir, tmp_path):
-    src = str(tmp_path / "furry.csv")
-    name = "ACTION_Rimjob"
+    src = str(tmp_path / "addon.csv")
+    name = "ACTION_Handshake"
     legacy = _write_legacy(thumbs_dir, name)
     styles = [
-        {"name": name, "source_file": src, "prompt": "rimjob", "negative_prompt": ""}
+        {"name": name, "source_file": src, "prompt": "handshake", "negative_prompt": ""}
     ]
     result = sg_thumbs.migrate_legacy_thumbnails(
         styles, renamed_old_names={name}

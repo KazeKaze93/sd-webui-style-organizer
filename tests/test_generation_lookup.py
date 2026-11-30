@@ -28,7 +28,7 @@ def packs(tmp_path, monkeypatch):
     monkeypatch.setattr(sg_config, "_get_webui_data_path", lambda: str(webui))
 
     files = {}
-    for leaf in ("styles_nsfw_core.csv", "styles_solo.csv", "styles_yuri.csv", "dup.csv"):
+    for leaf in ("styles_core.csv", "styles_solo.csv", "styles_fantasy.csv", "dup.csv"):
         p = webui / leaf
         p.write_text("name,prompt\n", encoding="utf-8")
         files[leaf] = p
@@ -42,9 +42,9 @@ def packs(tmp_path, monkeypatch):
         return {"name": name, "prompt": prompt, "source": leaf, "_source": leaf, "source_file": source_file}
 
     rows = [
-        row("webui/styles_nsfw_core.csv", "core"),
+        row("webui/styles_core.csv", "core"),
         row("webui/styles_solo.csv", "solo"),
-        row("webui/styles_yuri.csv", "yuri"),
+        row("webui/styles_fantasy.csv", "fantasy"),
         row("webui/dup.csv", "dup-webui"),
         row("styles/dup.csv", "dup-styles"),
         row("webui/styles_solo.csv", "only-solo", name="BODY_Only_Solo"),
@@ -55,9 +55,9 @@ def packs(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("leaf,prompt", [
-    ("styles_nsfw_core.csv", "core"),
+    ("styles_core.csv", "core"),
     ("styles_solo.csv", "solo"),
-    ("styles_yuri.csv", "yuri"),
+    ("styles_fantasy.csv", "fantasy"),
 ])
 def test_each_source_form_finds_that_packs_row(packs, leaf, prompt):
     forms = [str(packs["files"][leaf]), "webui/" + leaf, leaf]
@@ -69,9 +69,9 @@ def test_each_source_form_finds_that_packs_row(packs, leaf, prompt):
 
 
 @pytest.mark.parametrize("leaf,prompt", [
-    ("styles_nsfw_core.csv", "core"),
+    ("styles_core.csv", "core"),
     ("styles_solo.csv", "solo"),
-    ("styles_yuri.csv", "yuri"),
+    ("styles_fantasy.csv", "fantasy"),
 ])
 def test_route_enqueue_argument_resolves_to_the_requested_pack(packs, leaf, prompt):
     """The generate route enqueues _resolve_thumb_source(request.source): an absolute path."""
@@ -92,7 +92,7 @@ def test_ambiguous_basename_never_resolves_to_a_foreign_pack(packs):
 
 def test_name_in_another_pack_only_returns_none(packs):
     assert find_style_for_generation(packs["rows"], "BODY_Only_Solo", "webui/styles_solo.csv")["prompt"] == "only-solo"
-    for form in ("webui/styles_yuri.csv", str(packs["files"]["styles_yuri.csv"]), "styles_yuri.csv"):
+    for form in ("webui/styles_fantasy.csv", str(packs["files"]["styles_fantasy.csv"]), "styles_fantasy.csv"):
         assert find_style_for_generation(packs["rows"], "BODY_Only_Solo", form) is None
 
 
@@ -117,8 +117,8 @@ def test_run_generation_raises_when_lookup_misses(monkeypatch):
     monkeypatch.setattr(sg_thumbs, "find_style_for_generation", fake_lookup)
     mgr = ThumbnailGenerationManager()
     with pytest.raises(ValueError, match=r"^Style not found in the requested source$"):
-        mgr._run_generation(NAME, "/abs/webui/styles_nsfw_core.csv")
-    assert calls == [(NAME, "/abs/webui/styles_nsfw_core.csv")]
+        mgr._run_generation(NAME, "/abs/webui/styles_core.csv")
+    assert calls == [(NAME, "/abs/webui/styles_core.csv")]
 
 
 class _StopBeforeProcessing(Exception):
@@ -136,12 +136,12 @@ def test_run_generation_saves_under_the_requested_pack(packs, monkeypatch):
     monkeypatch.setattr(sg_thumbs, "get_cached_styles", lambda: packs["rows"])
     monkeypatch.setattr(sg_thumbs, "get_thumbnail_path", capture_path)
     mgr = ThumbnailGenerationManager()
-    for leaf in ("styles_nsfw_core.csv", "styles_solo.csv", "styles_yuri.csv"):
+    for leaf in ("styles_core.csv", "styles_solo.csv", "styles_fantasy.csv"):
         enqueued = sg_routes._resolve_thumb_source("webui/" + leaf)
         with pytest.raises(_StopBeforeProcessing):
             mgr._run_generation(NAME, enqueued)
     assert seen == [
-        (NAME, "webui/styles_nsfw_core.csv"),
+        (NAME, "webui/styles_core.csv"),
         (NAME, "webui/styles_solo.csv"),
-        (NAME, "webui/styles_yuri.csv"),
+        (NAME, "webui/styles_fantasy.csv"),
     ]

@@ -15,7 +15,7 @@ vi.mock('../bridge', async () => {
 })
 
 const sendToHostMock = vi.mocked(sendToHost)
-const SOURCE = 'webui/styles_nsfw_core.csv'
+const SOURCE = 'webui/styles_core.csv'
 const TOKEN = 'test-write-token'
 
 type Row = Style & { category_explicit?: string }
@@ -129,7 +129,7 @@ describe('style card: delete and duplicate from the iframe', () => {
       const d = dialog()!
       expect(document.getElementById(d.getAttribute('aria-labelledby')!)!.textContent).toBe('Delete style?')
       expect(d.querySelector('p')!.textContent).toBe(
-        'Delete \u201cTall Amazon\u201d from styles_nsfw_core.csv? This cannot be undone.',
+        'Delete \u201cTall Amazon\u201d from styles_core.csv? This cannot be undone.',
       )
       expect(document.activeElement).toBe(dialogButton('Cancel'))
       expect(dialogButton('Delete').className).toContain('bg-sg-danger')
@@ -346,7 +346,7 @@ describe('styleActions helpers', () => {
   })
 
   it('sourceFileLeaf gives the real file name for ids and paths', () => {
-    expect(sourceFileLeaf('webui/styles_nsfw_core.csv')).toBe('styles_nsfw_core.csv')
+    expect(sourceFileLeaf('webui/styles_core.csv')).toBe('styles_core.csv')
     expect(sourceFileLeaf('D:\\SD\\styles\\my.csv')).toBe('my.csv')
     expect(sourceFileLeaf('plain.csv')).toBe('plain.csv')
     expect(sourceFileLeaf('')).toBe('')

@@ -355,11 +355,11 @@ def test_webui_root_csv_discovery_and_ids(tmp_path, monkeypatch):
     monkeypatch.chdir(webui_root)
 
     styles_csv = webui_root / "styles.csv"
-    nsfw = webui_root / "styles_nsfw_core.csv"
-    yuri = webui_root / "styles_yuri.csv"
+    core_csv = webui_root / "styles_core.csv"
+    fantasy = webui_root / "styles_fantasy.csv"
     _write_csv(styles_csv, "Default")
-    _write_csv(nsfw, "Nsfw")
-    _write_csv(yuri, "X")
+    _write_csv(core_csv, "Core")
+    _write_csv(fantasy, "X")
 
     from modules import shared
 
@@ -368,10 +368,10 @@ def test_webui_root_csv_discovery_and_ids(tmp_path, monkeypatch):
     paths = sg_config.get_all_styles_file_paths()
     basenames = sorted(os.path.basename(p) for p in paths)
     assert basenames.count("styles.csv") == 1
-    assert basenames.count("styles_nsfw_core.csv") == 1
-    assert basenames.count("styles_yuri.csv") == 1
-    assert source_ids.to_source_id(str(nsfw)) == "webui/styles_nsfw_core.csv"
-    assert source_ids.to_source_id(str(yuri)) == "webui/styles_yuri.csv"
+    assert basenames.count("styles_core.csv") == 1
+    assert basenames.count("styles_fantasy.csv") == 1
+    assert source_ids.to_source_id(str(core_csv)) == "webui/styles_core.csv"
+    assert source_ids.to_source_id(str(fantasy)) == "webui/styles_fantasy.csv"
     assert source_ids.to_source_id(str(styles_csv)) == "webui/styles.csv"
 
     # data_path differs from cwd -> shared/<cwd folder>/...
@@ -380,8 +380,8 @@ def test_webui_root_csv_discovery_and_ids(tmp_path, monkeypatch):
     monkeypatch.setattr(source_ids, "webui_styles_root", lambda: str(data_dir))
     monkeypatch.setattr(sg_config, "_get_webui_data_path", lambda: str(data_dir))
     cwd_name = os.path.basename(os.path.normpath(str(webui_root)))
-    assert source_ids.to_source_id(str(yuri)) == f"shared/{cwd_name}/styles_yuri.csv"
-    assert source_ids.to_source_id(str(nsfw)) == f"shared/{cwd_name}/styles_nsfw_core.csv"
+    assert source_ids.to_source_id(str(fantasy)) == f"shared/{cwd_name}/styles_fantasy.csv"
+    assert source_ids.to_source_id(str(core_csv)) == f"shared/{cwd_name}/styles_core.csv"
 
     # Restore cwd == data root for catalog / migration / GET checks.
     monkeypatch.setattr(source_ids, "webui_styles_root", lambda: str(webui_root))
@@ -401,9 +401,9 @@ def test_webui_root_csv_discovery_and_ids(tmp_path, monkeypatch):
     monkeypatch.setattr(sg_config, "FAVORITES_FILE", str(fav))
     monkeypatch.setattr(sg_config, "RECENT_FILE", str(recent))
 
-    abs_yuri = os.path.normpath(os.path.abspath(str(yuri)))
+    abs_fantasy = os.path.normpath(os.path.abspath(str(fantasy)))
     fav.write_text(
-        json.dumps({"items": [f"{abs_yuri}\0X"]}),
+        json.dumps({"items": [f"{abs_fantasy}\0X"]}),
         encoding="utf-8",
     )
     catalog = [csv_io.enrich_style(s) for s in csv_io.load_all_styles()]
@@ -411,7 +411,7 @@ def test_webui_root_csv_discovery_and_ids(tmp_path, monkeypatch):
     monkeypatch.setattr(sg_cache, "get_cached_styles", lambda: catalog)
     migrate_identity_files_once()
     assert json.loads(fav.read_text(encoding="utf-8"))["items"] == [
-        "webui/styles_yuri.csv\0X"
+        "webui/styles_fantasy.csv\0X"
     ]
 
     presets_path.write_text(
@@ -419,7 +419,7 @@ def test_webui_root_csv_discovery_and_ids(tmp_path, monkeypatch):
             {
                 "P": {
                     "styles": [
-                        {"name": "X", "source_file": abs_yuri, "weight": 1.0},
+                        {"name": "X", "source_file": abs_fantasy, "weight": 1.0},
                     ],
                     "wildcards": [],
                     "note": "",
@@ -431,7 +431,7 @@ def test_webui_root_csv_discovery_and_ids(tmp_path, monkeypatch):
     )
     assert migrate_presets_source_ids_once() == 1
     disk = json.loads(presets_path.read_text(encoding="utf-8"))
-    assert disk["P"]["styles"][0]["source_file"] == "webui/styles_yuri.csv"
+    assert disk["P"]["styles"][0]["source_file"] == "webui/styles_fantasy.csv"
 
     from stylegrid import routes as sg_routes
 
@@ -448,8 +448,8 @@ def test_webui_root_csv_discovery_and_ids(tmp_path, monkeypatch):
         for cat in r.json()["categories"].values()
         for s in cat
     }
-    assert "webui/styles_nsfw_core.csv" in payload_ids
-    assert "webui/styles_yuri.csv" in payload_ids
+    assert "webui/styles_core.csv" in payload_ids
+    assert "webui/styles_fantasy.csv" in payload_ids
     assert "webui/styles.csv" in payload_ids
 
 
@@ -461,7 +461,7 @@ def test_webui_root_moved_install_same_ids(tmp_path, monkeypatch):
         ext = root / "ext"
         webui = root / "webui"
         _write_csv(webui / "styles.csv", "Default")
-        _write_csv(webui / "styles_yuri.csv", name)
+        _write_csv(webui / "styles_fantasy.csv", name)
         return ext, webui
 
     ext_a, webui_a = setup(tmp_path / "install_a")
@@ -475,16 +475,16 @@ def test_webui_root_moved_install_same_ids(tmp_path, monkeypatch):
         shared.prompt_styles.all_styles_files = [Path(webui / "styles.csv")]
         return [
             source_ids.to_source_id(str(webui / "styles.csv")),
-            source_ids.to_source_id(str(webui / "styles_yuri.csv")),
+            source_ids.to_source_id(str(webui / "styles_fantasy.csv")),
         ]
 
     assert ids_for(ext_a, webui_a) == [
         "webui/styles.csv",
-        "webui/styles_yuri.csv",
+        "webui/styles_fantasy.csv",
     ]
     assert ids_for(ext_b, webui_b) == [
         "webui/styles.csv",
-        "webui/styles_yuri.csv",
+        "webui/styles_fantasy.csv",
     ]
 
 

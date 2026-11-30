@@ -94,8 +94,8 @@
             "negative_prompt": "n_ma"
           },
           {
-            "name": "BODY_Male_BBC",
-            "prompt": "male bbc",
+            "name": "BODY_Male_Slim",
+            "prompt": "male slim",
             "negative_prompt": "n_mb"
           },
           {

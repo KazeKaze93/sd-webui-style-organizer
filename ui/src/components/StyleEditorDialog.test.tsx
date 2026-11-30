@@ -42,8 +42,8 @@ function row(name: string, category: string, extra: Partial<Row> = {}): Row {
 /** The plan's edge cases: [name, derived category]. */
 const EDGE_CASES: Array<[string, string]> = [
   ['BODY_Tall_Amazon', 'BODY'],
-  ['BODY_FUTA_Tall_Amazon', 'BODY'],
-  ['body_Thicc', 'BODY'],
+  ['BODY_ELF_Tall_Amazon', 'BODY'],
+  ['body_Lean', 'BODY'],
   ['BASE_Woman', 'CHARACTER'],
   ['anime-style', 'anime'],
   ['Cinematic', 'Styles_core'],
@@ -58,7 +58,7 @@ describe('naming rules', () => {
 
   it.each(EDGE_CASES)('%s: untouched fields keep the name byte for byte', (name, category) => {
     const style = row(name, category)
-    const canonical = name === 'BODY_Tall_Amazon' || name === 'BODY_FUTA_Tall_Amazon'
+    const canonical = name === 'BODY_Tall_Amazon' || name === 'BODY_ELF_Tall_Amazon'
     const nameField = canonical ? name.slice(name.indexOf('_') + 1) : name
     const outcome = resolve(style, category, nameField)
     expect(outcome).toMatchObject({ name, renames: false, categoryColumn: null, error: false })
@@ -78,8 +78,8 @@ describe('naming rules', () => {
 
   it.each([
     ['BODY_Tall_Amazon', 'BODY', 'POSE_Tall_Amazon', 'Will be saved as POSE_Tall_Amazon'],
-    ['BODY_FUTA_Tall_Amazon', 'BODY', 'POSE_FUTA_Tall_Amazon', 'Will be saved as POSE_FUTA_Tall_Amazon'],
-    ['body_Thicc', 'BODY', 'body_Thicc', 'Name stays body_Thicc, category column becomes POSE'],
+    ['BODY_ELF_Tall_Amazon', 'BODY', 'POSE_ELF_Tall_Amazon', 'Will be saved as POSE_ELF_Tall_Amazon'],
+    ['body_Lean', 'BODY', 'body_Lean', 'Name stays body_Lean, category column becomes POSE'],
     ['BASE_Woman', 'CHARACTER', 'BASE_Woman', 'Name stays BASE_Woman, category column becomes POSE'],
     ['anime-style', 'anime', 'anime-style', 'Name stays anime-style, category column becomes POSE'],
     ['Cinematic', 'Styles_core', 'Cinematic', 'Name stays Cinematic, category column becomes POSE'],
@@ -94,8 +94,8 @@ describe('naming rules', () => {
 
   it.each([
     ['BODY_Tall_Amazon', 'BODY', 'Tall', 'BODY_Tall'],
-    ['BODY_FUTA_Tall_Amazon', 'BODY', 'FUTA_Tall', 'BODY_FUTA_Tall'],
-    ['body_Thicc', 'BODY', 'body_Thick', 'body_Thick'],
+    ['BODY_ELF_Tall_Amazon', 'BODY', 'ELF_Tall', 'BODY_ELF_Tall'],
+    ['body_Lean', 'BODY', 'body_Leaner', 'body_Leaner'],
     ['BASE_Woman', 'CHARACTER', 'BASE_Lady', 'BASE_Lady'],
     ['anime-style', 'anime', 'anime-styles', 'anime-styles'],
     ['Cinematic', 'Styles_core', 'Cinematic2', 'Cinematic2'],

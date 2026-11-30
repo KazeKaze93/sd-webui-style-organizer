@@ -5,22 +5,22 @@ const CATEGORY = 'body'
 
 const BODY = [
   'BODY_Male_Average',
-  'BODY_Male_BBC',
+  'BODY_Male_Slim',
   'BODY_Male_Muscular',
   'BODY_Tanned',
   'BODY_Shortstack',
   'BODY_Petite_Small',
   'BODY_Tall_Amazon',
-  'BODY_Ass_Huge',
+  'BODY_Legs_Long',
   'BODY_Hourglass_Perfect',
-  'BODY_Pregnant_Gravid',
+  'BODY_Soft_Rounded',
   'BODY_Muscular_Fit',
-  'BODY_BBW_Plus_Size',
+  'BODY_Stocky_Broad',
 ]
 
-const MALE = ['BODY_Male_Average', 'BODY_Male_BBC', 'BODY_Male_Muscular']
+const MALE = ['BODY_Male_Average', 'BODY_Male_Slim', 'BODY_Male_Muscular']
 const TWO_INCLUDE = ['BODY_Tanned', 'BODY_Shortstack']
-const TWO_MALE = ['BODY_Male_Average', 'BODY_Male_BBC']
+const TWO_MALE = ['BODY_Male_Average', 'BODY_Male_Slim']
 const MALE_PLUS_TANNED = [...MALE, 'BODY_Tanned']
 const TEN_EXCLUDE = BODY.filter((n) => !TWO_INCLUDE.includes(n))
 
@@ -63,7 +63,7 @@ describe('buildSliceSpec', () => {
 
   it('does not glob when only two of three Male_ names are selected', () => {
     const spec = buildSliceSpec(CATEGORY, TWO_MALE, BODY)
-    expect(spec).toBe('Male_Average,Male_BBC')
+    expect(spec).toBe('Male_Average,Male_Slim')
     expect(spec).not.toContain('*')
   })
 
@@ -98,7 +98,7 @@ describe('resolveSliceNames', () => {
   })
 
   it('resolves include and exclude combined', () => {
-    expect(resolveSliceNames(CATEGORY, 'Male_*,-Male_BBC', BODY)).toEqual([
+    expect(resolveSliceNames(CATEGORY, 'Male_*,-Male_Slim', BODY)).toEqual([
       'BODY_Male_Average',
       'BODY_Male_Muscular',
     ])

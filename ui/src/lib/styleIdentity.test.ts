@@ -52,7 +52,7 @@ function row(
   }
 }
 
-const FILE_A = 'styles_nsfw_core.csv'
+const FILE_A = 'styles_core.csv'
 const FILE_B = 'styles_wardrobe_full.csv'
 
 describe('findStyleBySourceAndName / resolveSelectedStyleRow', () => {

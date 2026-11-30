@@ -34,7 +34,7 @@ describe('thumbnail presence', () => {
   it('fetchThumbKeys maps the server list to styleRowKey, source_file as the server returns it', async () => {
     respondWith({
       has_thumbnail: [
-        { name: 'BODY_Tall', source_file: 'webui/styles_nsfw_core.csv' },
+        { name: 'BODY_Tall', source_file: 'webui/styles_core.csv' },
         { name: 'POSE Sit', source_file: 'shared/my dir/pack.csv' },
         { name: 'X', source_file: 'styles/x.csv' },
       ],
@@ -43,11 +43,11 @@ describe('thumbnail presence', () => {
     const { thumbKeys, thumbKeysLoaded } = useStylesStore.getState()
     expect(thumbKeysLoaded).toBe(true)
     expect([...thumbKeys]).toEqual([
-      'webui/styles_nsfw_core.csv\0BODY_Tall',
+      'webui/styles_core.csv\0BODY_Tall',
       'shared/my dir/pack.csv\0POSE Sit',
       'styles/x.csv\0X',
     ])
-    expect(thumbKeys.has(styleRowKey({ name: 'BODY_Tall', source_file: 'webui/styles_nsfw_core.csv' }))).toBe(true)
+    expect(thumbKeys.has(styleRowKey({ name: 'BODY_Tall', source_file: 'webui/styles_core.csv' }))).toBe(true)
     expect(vi.mocked(fetch).mock.calls[0][0]).toBe('/style_grid/thumbnails/list')
   })
 

@@ -47,7 +47,7 @@ GOLDEN_STYLES = {
         {"name": "BODY_Shortstack", "prompt": "shortstack", "negative_prompt": "tall"},
         {"name": "BODY_Pale", "prompt": "pale skin", "negative_prompt": "tan"},
         {"name": "BODY_Male_A", "prompt": "male a", "negative_prompt": "female a"},
-        {"name": "BODY_Male_BBC", "prompt": "male bbc", "negative_prompt": "not bbc"},
+        {"name": "BODY_Male_Slim", "prompt": "male slim", "negative_prompt": "heavy"},
         {"name": "BODY_Female_A", "prompt": "female a", "negative_prompt": "male a"},
     ],
     "empty": [
@@ -242,8 +242,8 @@ def test_spec_normalization_order_independent():
                 "source_file": "/b.csv",
             },
             {
-                "name": "BODY_Male_BBC",
-                "prompt": "male bbc",
+                "name": "BODY_Male_Slim",
+                "prompt": "male slim",
                 "negative_prompt": "",
                 "source_file": "/b.csv",
             },
@@ -255,14 +255,14 @@ def test_spec_normalization_order_independent():
             },
         ]
     }
-    assert normalize_deck_spec("Male_*,-Male_BBC") == normalize_deck_spec(
-        "-male_bbc, male_*"
+    assert normalize_deck_spec("Male_*,-Male_Slim") == normalize_deck_spec(
+        "-male_slim, male_*"
     )
     a = resolve_sg_wildcards(
-        "{sgd:body:Male_*,-Male_BBC}", styles, deck=DeckContext(3, 0)
+        "{sgd:body:Male_*,-Male_Slim}", styles, deck=DeckContext(3, 0)
     )
     b = resolve_sg_wildcards(
-        "{sgd:body:-male_bbc, male_*}", styles, deck=DeckContext(3, 0)
+        "{sgd:body:-male_slim, male_*}", styles, deck=DeckContext(3, 0)
     )
     assert a == b
     assert a == "male a"

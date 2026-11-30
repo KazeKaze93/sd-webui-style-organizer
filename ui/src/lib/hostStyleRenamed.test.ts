@@ -20,7 +20,7 @@ const VALID = {
   type: 'SG_STYLE_RENAMED',
   old_name: 'BODY_Tall',
   new_name: 'POSE_Tall',
-  source_file: 'webui/styles_nsfw_core.csv',
+  source_file: 'webui/styles_core.csv',
 }
 
 describe('parseFrameMessage: SG_STYLE_RENAMED', () => {
@@ -64,7 +64,7 @@ describe('applyStyleRenamed', () => {
 
     expect(calls).toEqual(['remap', 'refresh'])
     expect(remap).toHaveBeenCalledTimes(1)
-    expect(remap).toHaveBeenCalledWith('txt2img', 'BODY_Tall', 'POSE_Tall', 'webui/styles_nsfw_core.csv')
+    expect(remap).toHaveBeenCalledWith('txt2img', 'BODY_Tall', 'POSE_Tall', 'webui/styles_core.csv')
     expect(refresh).toHaveBeenCalledTimes(1)
     expect(refresh).toHaveBeenCalledWith('txt2img')
     expect(remap.mock.invocationCallOrder[0]).toBeLessThan(refresh.mock.invocationCallOrder[0])

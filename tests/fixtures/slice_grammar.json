@@ -3,34 +3,34 @@
   "category": "body",
   "names": [
     "BODY_Male_Average",
-    "BODY_Male_BBC",
+    "BODY_Male_Slim",
     "BODY_Male_Muscular",
     "BODY_Tanned",
     "BODY_Shortstack",
     "BODY_Petite_Small",
     "BODY_Tall_Amazon",
-    "BODY_Ass_Huge",
+    "BODY_Legs_Long",
     "BODY_Hourglass_Perfect",
-    "BODY_Pregnant_Gravid",
+    "BODY_Soft_Rounded",
     "BODY_Muscular_Fit",
-    "BODY_BBW_Plus_Size"
+    "BODY_Stocky_Broad"
   ],
   "cases": [
     {
       "spec": "",
       "expected": [
         "BODY_Male_Average",
-        "BODY_Male_BBC",
+        "BODY_Male_Slim",
         "BODY_Male_Muscular",
         "BODY_Tanned",
         "BODY_Shortstack",
         "BODY_Petite_Small",
         "BODY_Tall_Amazon",
-        "BODY_Ass_Huge",
+        "BODY_Legs_Long",
         "BODY_Hourglass_Perfect",
-        "BODY_Pregnant_Gravid",
+        "BODY_Soft_Rounded",
         "BODY_Muscular_Fit",
-        "BODY_BBW_Plus_Size"
+        "BODY_Stocky_Broad"
       ]
     },
     {
@@ -44,22 +44,22 @@
       "spec": "-Shortstack,-Tanned",
       "expected": [
         "BODY_Male_Average",
-        "BODY_Male_BBC",
+        "BODY_Male_Slim",
         "BODY_Male_Muscular",
         "BODY_Petite_Small",
         "BODY_Tall_Amazon",
-        "BODY_Ass_Huge",
+        "BODY_Legs_Long",
         "BODY_Hourglass_Perfect",
-        "BODY_Pregnant_Gravid",
+        "BODY_Soft_Rounded",
         "BODY_Muscular_Fit",
-        "BODY_BBW_Plus_Size"
+        "BODY_Stocky_Broad"
       ]
     },
     {
       "spec": "Male_*",
       "expected": [
         "BODY_Male_Average",
-        "BODY_Male_BBC",
+        "BODY_Male_Slim",
         "BODY_Male_Muscular"
       ]
     },
@@ -70,48 +70,48 @@
         "BODY_Shortstack",
         "BODY_Petite_Small",
         "BODY_Tall_Amazon",
-        "BODY_Ass_Huge",
+        "BODY_Legs_Long",
         "BODY_Hourglass_Perfect",
-        "BODY_Pregnant_Gravid",
+        "BODY_Soft_Rounded",
         "BODY_Muscular_Fit",
-        "BODY_BBW_Plus_Size"
+        "BODY_Stocky_Broad"
       ]
     },
     {
       "spec": "Male_*,Tanned",
       "expected": [
         "BODY_Male_Average",
-        "BODY_Male_BBC",
+        "BODY_Male_Slim",
         "BODY_Male_Muscular",
         "BODY_Tanned"
       ]
     },
     {
-      "spec": "Male_Average,Male_BBC",
+      "spec": "Male_Average,Male_Slim",
       "expected": [
         "BODY_Male_Average",
-        "BODY_Male_BBC"
+        "BODY_Male_Slim"
       ]
     },
     {
       "spec": "Nonexistent_Thing",
       "expected": [
         "BODY_Male_Average",
-        "BODY_Male_BBC",
+        "BODY_Male_Slim",
         "BODY_Male_Muscular",
         "BODY_Tanned",
         "BODY_Shortstack",
         "BODY_Petite_Small",
         "BODY_Tall_Amazon",
-        "BODY_Ass_Huge",
+        "BODY_Legs_Long",
         "BODY_Hourglass_Perfect",
-        "BODY_Pregnant_Gravid",
+        "BODY_Soft_Rounded",
         "BODY_Muscular_Fit",
-        "BODY_BBW_Plus_Size"
+        "BODY_Stocky_Broad"
       ]
     },
     {
-      "spec": "Male_*,-Male_BBC",
+      "spec": "Male_*,-Male_Slim",
       "expected": [
         "BODY_Male_Average",
         "BODY_Male_Muscular"

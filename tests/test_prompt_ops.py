@@ -13,7 +13,7 @@ from stylegrid.prompt_ops import dedup_prompt
         ("(a:1.2), (a:1.5)", "(a:1.5)"),
         ("(a:0.7), a", "(a:0.7)"),
         ("a, (a:0.7)", "a"),
-        ("Huge Breasts, (huge breasts:1.4)", "(Huge Breasts:1.4)"),
+        ("Long Hair, (long hair:1.4)", "(Long Hair:1.4)"),
         ("(a:1.50), b", "(a:1.50), b"),
         ("a, BREAK, b, BREAK", "a, BREAK, b, BREAK"),
         ("<lora:x:1>, <lora:x:1>, <lora:x:0.5>", "<lora:x:1>, <lora:x:0.5>"),

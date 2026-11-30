@@ -46,8 +46,8 @@ describe('naming rules', () => {
   it.each([
     // name, derived category, canonical, outcome when moved to POSE
     ['BODY_Tall_Amazon', 'BODY', true, 'Will be saved as POSE_Tall_Amazon'],
-    ['BODY_FUTA_Tall_Amazon', 'BODY', true, 'Will be saved as POSE_FUTA_Tall_Amazon'],
-    ['body_Thicc', 'BODY', false, 'Name stays body_Thicc, category column becomes POSE'],
+    ['BODY_ELF_Tall_Amazon', 'BODY', true, 'Will be saved as POSE_ELF_Tall_Amazon'],
+    ['body_Lean', 'BODY', false, 'Name stays body_Lean, category column becomes POSE'],
     ['BASE_Woman', 'CHARACTER', false, 'Name stays BASE_Woman, category column becomes POSE'],
     ['anime-style', 'anime', false, 'Name stays anime-style, category column becomes POSE'],
     ['Cinematic', 'Styles_core', false, 'Name stays Cinematic, category column becomes POSE'],

@@ -394,4 +394,69 @@ describe('one-row header', () => {
       expect(tooltipTexts()).toContain('Show prompt on hover')
     })
   })
+
+  describe('prompt tooltip toggle at or below HEADER_NARROW_MAX_PX', () => {
+    /** Re-render the panel with matchMedia(max-width: 799px) answering `matches`. */
+    const renderWithNarrow = async (matches: boolean) => {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query === `(max-width: ${HEADER_NARROW_MAX_PX}px)` ? matches : false,
+        media: query,
+        onchange: null,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      }))
+      act(() => root?.unmount())
+      root = createRoot(host!)
+      await act(async () => {
+        root!.render(<App />)
+      })
+    }
+    const openMore = async () => {
+      await act(async () => headerButton('More').click())
+    }
+    const checkboxItem = () =>
+      menu()?.querySelector<HTMLButtonElement>('[role="menuitemcheckbox"]') ?? null
+
+    afterEach(() => {
+      localStorage.removeItem('sg_prompt_tooltip')
+      useStylesStore.setState({ promptTooltip: false })
+    })
+
+    it('narrow: no header button; More has a checkbox item that follows the store, persists and closes the menu', async () => {
+      await renderWithNarrow(true)
+      expect(headerLabels()).not.toContain('Show prompt on hover')
+      expect(header().querySelector('[data-sg-prompt-tooltip-toggle]')).toBeNull()
+
+      await openMore()
+      const item = checkboxItem()!
+      expect(item).not.toBeNull()
+      expect(item.textContent).toContain('Show prompt on hover')
+      expect(item.getAttribute('aria-checked')).toBe('false')
+      expect(item.querySelector('svg.lucide-message-square-text')).not.toBeNull()
+
+      await act(async () => item.click())
+      expect(useStylesStore.getState().promptTooltip).toBe(true)
+      expect(localStorage.getItem('sg_prompt_tooltip')).toBe('1')
+      expect(menu()).toBeNull()
+
+      await openMore()
+      expect(checkboxItem()!.getAttribute('aria-checked')).toBe('true')
+      await act(async () => checkboxItem()!.click())
+      expect(useStylesStore.getState().promptTooltip).toBe(false)
+      expect(localStorage.getItem('sg_prompt_tooltip')).toBe('0')
+      expect(menu()).toBeNull()
+    })
+
+    it('wide: the header button is there and More has no checkbox item', async () => {
+      await renderWithNarrow(false)
+      expect(headerLabels()).toContain('Show prompt on hover')
+      await openMore()
+      expect(menu()).not.toBeNull()
+      expect(checkboxItem()).toBeNull()
+      expect(menuItems().map((el) => el.textContent)).toEqual(['Import / Export…', 'Backup & restore…'])
+    })
+  })
 })

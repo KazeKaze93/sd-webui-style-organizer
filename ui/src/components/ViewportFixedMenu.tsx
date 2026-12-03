@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { Check } from 'lucide-react'
 import { fitFixedMenuPosition, MENU_MARGIN } from '../lib/fitFixedMenuPosition'
 import { useLayer } from '../lib/layerStack'
 import { cn } from '../lib/utils'
@@ -24,6 +25,9 @@ const DEFAULT_BACKDROP_CLASS = 'fixed inset-0 z-[9998]'
 
 const DEFAULT_MENU_ITEM_CLASS =
   'w-full text-left px-3 py-1.5 text-sm text-sg-text hover:bg-sg-accent/20 transition-colors disabled:opacity-45 disabled:pointer-events-none'
+
+/** Both item roles take part in roving focus. */
+const MENU_ITEM_SELECTOR = '[role="menuitem"], [role="menuitemcheckbox"]'
 
 const MAX_HEIGHT = `calc(100vh - ${2 * MENU_MARGIN}px)`
 
@@ -46,7 +50,7 @@ type Props = {
 
 function enabledMenuItems(menu: HTMLElement): HTMLElement[] {
   return Array.from(
-    menu.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+    menu.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR),
   ).filter((el) => {
     if (el.hasAttribute('disabled')) return false
     if (el.getAttribute('aria-disabled') === 'true') return false
@@ -55,7 +59,7 @@ function enabledMenuItems(menu: HTMLElement): HTMLElement[] {
 }
 
 function allMenuItems(menu: HTMLElement): HTMLElement[] {
-  return Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]'))
+  return Array.from(menu.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR))
 }
 
 function syncRovingTabIndex(menu: HTMLElement, focused: HTMLElement | null): void {
@@ -233,23 +237,31 @@ export function ViewportFixedMenu({
 type MenuItemProps = {
   onSelect?: () => void
   disabled?: boolean
+  /** Set: a checkbox row (role=menuitemcheckbox) with a leading check slot. */
+  checked?: boolean
   children?: ReactNode
   className?: string
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'disabled' | 'role' | 'type'>
 
-/** Menu row for ViewportFixedMenu — role=menuitem with shared focus ring. */
+/**
+ * Menu row for ViewportFixedMenu — role=menuitem with shared focus ring;
+ * with `checked`, role=menuitemcheckbox and a check mark slot.
+ */
 export function MenuItem({
   onSelect,
   disabled = false,
+  checked,
   children,
   className,
   ...rest
 }: MenuItemProps) {
+  const isCheckbox = checked !== undefined
   return (
     <button
       {...rest}
       type="button"
-      role="menuitem"
+      role={isCheckbox ? 'menuitemcheckbox' : 'menuitem'}
+      aria-checked={isCheckbox ? checked : undefined}
       disabled={disabled}
       tabIndex={-1}
       className={cn(DEFAULT_MENU_ITEM_CLASS, FOCUS_RING, className)}
@@ -265,6 +277,12 @@ export function MenuItem({
         rest.onFocus?.(e)
       }}
     >
+      {isCheckbox && (
+        // Slot always reserved so labels line up; the mark shows only when checked.
+        <span className="inline-flex w-3.5 h-3.5 shrink-0" data-sg-menu-check="true" aria-hidden>
+          {checked && <Check size={14} />}
+        </span>
+      )}
       {children}
     </button>
   )

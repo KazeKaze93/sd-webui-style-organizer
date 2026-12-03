@@ -451,7 +451,6 @@ const SHOTS = [
   },
   {
     name: 'prompt-tooltip',
-    platforms: ['webui'],
     async run({ page, frame }) {
       const toggle = frame.locator('[aria-label="Show prompt on hover"]')
       await toggle.click()
@@ -466,7 +465,6 @@ const SHOTS = [
   },
   {
     name: 'prompt-tooltip-gallery',
-    platforms: ['webui'],
     async run({ page, frame }) {
       await frame.locator('[data-sg-view-mode="gallery"]').click()
       await frame.locator('[aria-label="Show prompt on hover"]').click()

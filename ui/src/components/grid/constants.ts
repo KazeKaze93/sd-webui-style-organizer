@@ -129,6 +129,16 @@ export function galleryCardHeightPx(cardWidth: number): number {
   return cardWidth + GALLERY_LABEL_HEIGHT_PX
 }
 
+/** Prompt tooltip (issue #109): delay before a card shows. */
+export const PROMPT_TIP_SHOW_DELAY_MS = 300
+/** Prompt tooltip: a hover card hidden less than this ago shows the next one at once. */
+export const PROMPT_TIP_SWITCH_GRACE_MS = 150
+/** Prompt tooltip card width (capped by the grid width). */
+export const PROMPT_CARD_WIDTH_PX = 320
+/** Characters of the positive / negative prompt the tooltip shows. */
+export const POSITIVE_PREVIEW_MAX_CHARS = 120
+export const NEGATIVE_PREVIEW_MAX_CHARS = 60
+
 /** Virtualizer size of a gallery card row: card height + ROW_GAP. */
 export function galleryRowHeightPx(cardWidth: number): number {
   return galleryCardHeightPx(cardWidth) + rowGapPx()

@@ -17,7 +17,8 @@ import {
   type Range,
 } from '@tanstack/react-virtual'
 import type { Style } from '../../bridge'
-import { styleRowKey, type ViewMode } from '../../store/stylesStore'
+import { styleRowKey, useStylesStore, type ViewMode } from '../../store/stylesStore'
+import { hasPromptPreview } from '../../lib/promptPreview'
 import {
   getFocusedCell,
   setFocusedCell,
@@ -30,6 +31,8 @@ import {
   clearTileFocus,
   clearTileHover,
   getHoverTile,
+  hidePromptTip,
+  setPromptTipEnabled,
   setTileFocus,
   setTileHover,
   type TileExpandEntry,
@@ -52,6 +55,7 @@ import {
 import { CardsRow } from './CardsRow'
 import { CategoryHeaderRow } from './CategoryHeaderRow'
 import { ExpandedTileOverlay } from './ExpandedTileOverlay'
+import { GalleryPromptPopover } from './GalleryPromptPopover'
 import {
   cardRowHeightPx,
   columnsForWidth,
@@ -483,6 +487,24 @@ export const VirtualStyleGrid = memo(function VirtualStyleGrid({
   // Expanded names of truncated tiles: grid mode with our own StyleCards only
   // (gallery labels wrap already; slice mode is not virtualized).
   const expandEnabled = viewMode !== 'gallery' && !renderCard
+  // Prompt tooltip (issue #109): a card on any tile with a prompt, grid and gallery.
+  const promptTooltip = useStylesStore((s) => s.promptTooltip)
+  const galleryTipEnabled = viewMode === 'gallery' && promptTooltip && !renderCard
+  const hoverEnabled = expandEnabled || galleryTipEnabled
+
+  useEffect(() => {
+    setPromptTipEnabled(promptTooltip)
+  }, [promptTooltip])
+
+  // Escape takes a visible prompt card down. No stopPropagation / preventDefault:
+  // the panel's own Escape handling runs as before.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') hidePromptTip()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   // Rows are rebuilt on any store change (a favorite toggle too). Only a change in
   // which styles sit in which rows counts as a new layout.
@@ -524,7 +546,10 @@ export const VirtualStyleGrid = memo(function VirtualStyleGrid({
     }
   }, [scroller])
 
-  /** Measures a card now (on show); null when its name fits or the cell is not a card. */
+  /**
+   * Measures a card now (on show); null when there is nothing to draw: the name
+   * fits and no prompt card goes with it, or the cell is not a card.
+   */
   const tileExpandEntry = useCallback((tile: HTMLElement, ring: boolean): TileExpandEntry | null => {
     const rowAttr = tile.getAttribute('data-cell-row')
     const colAttr = tile.getAttribute('data-cell-col')
@@ -535,8 +560,15 @@ export const VirtualStyleGrid = memo(function VirtualStyleGrid({
     if (!gridRow || gridRow.kind !== 'cards') return null
     const style = gridRow.styles[col]
     if (!style) return null
+    const promptTip = promptTooltip && hasPromptPreview(style)
+    if (viewMode === 'gallery') {
+      // Gallery: only the prompt card (labels wrap already); no name measurement.
+      if (!promptTip) return null
+      return { row, col, styleKey: styleRowKey(style), textWidth: 0, chrome: 0, ring, truncated: false, promptTip, tile }
+    }
     const metrics = measureTileLabel(tile)
-    if (!metrics || !metrics.truncated) return null
+    if (!metrics) return null
+    if (!metrics.truncated && !promptTip) return null
     return {
       row,
       col,
@@ -544,20 +576,27 @@ export const VirtualStyleGrid = memo(function VirtualStyleGrid({
       textWidth: metrics.textWidth,
       chrome: metrics.chrome,
       ring,
+      truncated: metrics.truncated,
+      promptTip,
       tile,
     }
-  }, [])
+  }, [promptTooltip, viewMode])
 
   const onGridPointerOver = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
-      if (!expandEnabled || e.pointerType === 'touch') return
+      if (!hoverEnabled || e.pointerType === 'touch') return
       const card = cardFromTarget(e.target)
       if (!card || card === getHoverTile() || !e.currentTarget.contains(card)) return
       const ring = document.activeElement === card && isFocusVisible(card)
       setTileHover(card, tileExpandEntry(card, ring))
     },
-    [expandEnabled, tileExpandEntry],
+    [hoverEnabled, tileExpandEntry],
   )
+
+  // Gallery ★ / ⋯: a pointerdown there takes the prompt card down before the menu opens.
+  const onGridPointerDownCapture = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.target instanceof Element && e.target.closest('[data-sg-tile-actions]')) clearTileHover()
+  }, [])
 
   const onGridPointerOut = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
     const hovered = getHoverTile()
@@ -567,13 +606,13 @@ export const VirtualStyleGrid = memo(function VirtualStyleGrid({
 
   const onGridFocusCapture = useCallback(
     (e: ReactFocusEvent<HTMLDivElement>) => {
-      if (!expandEnabled) return
+      if (!hoverEnabled) return
       const card = cardFromTarget(e.target)
       if (!card || card !== e.target) return
       // Keyboard focus only (Tab or arrows), not focus after a mouse click.
       setTileFocus(isFocusVisible(card) ? tileExpandEntry(card, true) : null)
     },
-    [expandEnabled, tileExpandEntry],
+    [hoverEnabled, tileExpandEntry],
   )
 
   const onGridBlurCapture = useCallback((e: ReactFocusEvent<HTMLDivElement>) => {
@@ -603,6 +642,7 @@ export const VirtualStyleGrid = memo(function VirtualStyleGrid({
       onKeyDown={onGridKeyDown}
       onPointerOver={onGridPointerOver}
       onPointerOut={onGridPointerOut}
+      onPointerDownCapture={onGridPointerDownCapture}
       onFocusCapture={onGridFocusCapture}
       onBlurCapture={onGridBlurCapture}
       // StyleCard stops the contextmenu event: hide in the capture phase.
@@ -693,6 +733,23 @@ export const VirtualStyleGrid = memo(function VirtualStyleGrid({
             windowed={windowed}
             totalSize={virtualizer.getTotalSize()}
             getRowTop={getRowTop}
+            promptTooltip={promptTooltip}
+            scroller={scroller}
+            scrollMargin={scrollMargin}
+          />
+        )}
+        {galleryTipEnabled && (
+          <GalleryPromptPopover
+            rows={rows}
+            columns={columns}
+            widthPx={widthPx}
+            gapPx={gapPx}
+            cardWidth={galleryCardWidth}
+            cardHeight={galleryCardHeight}
+            totalSize={virtualizer.getTotalSize()}
+            getRowTop={getRowTop}
+            scroller={scroller}
+            scrollMargin={scrollMargin}
           />
         )}
       </div>

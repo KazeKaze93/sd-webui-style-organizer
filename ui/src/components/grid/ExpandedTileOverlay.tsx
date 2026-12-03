@@ -1,7 +1,7 @@
 import { memo, useLayoutEffect, useRef, useState } from 'react'
 import type { Style } from '../../bridge'
 import { measureOverlayHeight } from '../../lib/tileLabelMetrics'
-import { useExpandedTile, type ExpandedTile } from '../../lib/tileExpand'
+import { PROMPT_TIP_BODY_ID, useExpandedTile, type ExpandedTile } from '../../lib/tileExpand'
 import {
   styleRowKey,
   useCategoryColor,
@@ -10,8 +10,10 @@ import {
   useStylesStore,
 } from '../../store/stylesStore'
 import type { GridRow } from './buildGridRows'
-import { CARD_HEIGHT_NORMAL_PX, CARD_HEIGHT_WINDOWED_PX } from './constants'
+import { CARD_HEIGHT_NORMAL_PX, CARD_HEIGHT_WINDOWED_PX, PROMPT_CARD_WIDTH_PX } from './constants'
 import { GridTileFace } from './GridTileFace'
+import { promptCardTop } from './promptCardPlacement'
+import { PromptCardBody } from './PromptCardBody'
 
 /** The tile's FOCUS_RING, drawn without :focus-visible (the overlay never takes focus). */
 const OVERLAY_FOCUS_RING = 'outline-none ring-2 ring-sg-accent ring-offset-1 ring-offset-sg-bg'
@@ -27,6 +29,12 @@ export type ExpandedTileOverlayProps = {
   totalSize: number
   /** Top of a row inside the sized container (virtualizer measurements), or undefined. */
   getRowTop: (index: number) => number | undefined
+  /** Prompt tooltip toggle (issue #109); off keeps decision 10 as it was. */
+  promptTooltip?: boolean
+  /** The grid's scroller (visible area for the prompt card flip). */
+  scroller?: HTMLElement | null
+  /** Offset of the sized container inside the scroller content. */
+  scrollMargin?: number
 }
 
 function tileDisplayName(style: Style): string {
@@ -45,10 +53,27 @@ type BodyProps = {
   tileHeight: number
   wrap: boolean
   totalSize: number
+  /** Draw the prompt card (head + body) instead of the name alone. */
+  card: boolean
+  scroller: HTMLElement | null
+  scrollMargin: number
 }
 
 /** Subscribes to the same store state as the tile, so selection, favorite and preview update live. */
-function ExpandedTileBody({ style, expanded, windowed, left, rowTop, width, tileHeight, wrap, totalSize }: BodyProps) {
+function ExpandedTileBody({
+  style,
+  expanded,
+  windowed,
+  left,
+  rowTop,
+  width,
+  tileHeight,
+  wrap,
+  totalSize,
+  card,
+  scroller,
+  scrollMargin,
+}: BodyProps) {
   const key = expanded.styleKey
   const isSelected = useIsSelected(key)
   const fav = useStylesStore((s) => s.favorites.has(key))
@@ -58,14 +83,31 @@ function ExpandedTileBody({ style, expanded, windowed, left, rowTop, width, tile
   /** Height of a wrapped overlay; measured once per shown expansion. */
   const [wrapHeight, setWrapHeight] = useState<number | null>(null)
 
+  /** Height of the prompt card; measured once it shows. */
+  const [cardHeight, setCardHeight] = useState<number | null>(null)
+
   useLayoutEffect(() => {
-    if (!wrap || !ref.current) return
+    if (card || !wrap || !ref.current) return
     setWrapHeight(measureOverlayHeight(ref.current))
-  }, [wrap])
+  }, [wrap, card])
+
+  useLayoutEffect(() => {
+    if (!card || !ref.current) return
+    setCardHeight(measureOverlayHeight(ref.current))
+  }, [card])
 
   // Grows down from the tile; up (anchored to the tile's bottom) when it would pass the content end.
-  const top =
-    wrap && wrapHeight != null && rowTop + wrapHeight > totalSize
+  // The prompt card also flips when it would pass the visible scroller area.
+  const top = card
+    ? promptCardTop({
+        belowTop: rowTop,
+        aboveTop: (h) => Math.max(0, rowTop + tileHeight - h),
+        height: cardHeight,
+        totalSize,
+        scroller,
+        scrollMargin,
+      })
+    : wrap && wrapHeight != null && rowTop + wrapHeight > totalSize
       ? Math.max(0, rowTop + tileHeight - wrapHeight)
       : rowTop
 
@@ -90,7 +132,7 @@ function ExpandedTileBody({ style, expanded, windowed, left, rowTop, width, tile
         left,
         top,
         width,
-        height: wrap ? undefined : tileHeight,
+        height: wrap || card ? undefined : tileHeight,
         minHeight: tileHeight,
       }}
     >
@@ -107,6 +149,11 @@ function ExpandedTileBody({ style, expanded, windowed, left, rowTop, width, tile
         categoryColor={categoryColor}
         labelMode={wrap ? 'wrap' : 'nowrap'}
       />
+      {card && (
+        <div className="mt-2 border-t border-sg-border pt-2">
+          <PromptCardBody style={style} id={PROMPT_TIP_BODY_ID} />
+        </div>
+      )}
     </div>
   )
 }
@@ -116,6 +163,8 @@ function ExpandedTileBody({ style, expanded, windowed, left, rowTop, width, tile
  * keyboard focus). Lives in the virtual list's sized container: scrolls with
  * the content, above the rows (z 5), below the sticky header (z 10).
  * Position comes from grid geometry, never from the tile's client rect.
+ * With the prompt tooltip on (issue #109) it is the whole prompt card: the
+ * tile head plus PromptCardBody, shown at once after the delay.
  */
 export const ExpandedTileOverlay = memo(function ExpandedTileOverlay({
   rows,
@@ -125,9 +174,15 @@ export const ExpandedTileOverlay = memo(function ExpandedTileOverlay({
   windowed,
   totalSize,
   getRowTop,
+  promptTooltip = false,
+  scroller = null,
+  scrollMargin = 0,
 }: ExpandedTileOverlayProps) {
   const expanded = useExpandedTile()
   if (!expanded) return null
+  // Prompt card (issue #109): nothing until it shows, then name + body at once.
+  const card = promptTooltip && expanded.promptTip
+  if (card && !expanded.bodyVisible) return null
   // The cell must still hold the same style (virtualizer recycling, new rows).
   const row = rows[expanded.row]
   if (!row || row.kind !== 'cards') return null
@@ -142,7 +197,9 @@ export const ExpandedTileOverlay = memo(function ExpandedTileOverlay({
   const tileHeight = windowed ? CARD_HEIGHT_WINDOWED_PX : CARD_HEIGHT_NORMAL_PX
   const natural = expanded.chrome + Math.ceil(expanded.textWidth)
   const wrap = natural > widthPx
-  const width = Math.min(natural, widthPx)
+  const width = card
+    ? Math.max(Math.min(natural, widthPx), Math.min(PROMPT_CARD_WIDTH_PX, widthPx))
+    : Math.min(natural, widthPx)
   // Grows right from the tile's left edge; past the grid's right edge it grows left from the tile's right edge.
   const left = tileLeft + width > widthPx ? Math.max(0, tileLeft + cardWidth - width) : tileLeft
 
@@ -158,6 +215,9 @@ export const ExpandedTileOverlay = memo(function ExpandedTileOverlay({
       tileHeight={tileHeight}
       wrap={wrap}
       totalSize={totalSize}
+      card={card}
+      scroller={scroller}
+      scrollMargin={scrollMargin}
     />
   )
 })

@@ -61,6 +61,26 @@ function saveViewMode(mode: ViewMode): void {
   }
 }
 
+/** Prompt tooltip on tiles (issue #109): one value per browser, off by default. */
+export const PROMPT_TOOLTIP_STORAGE_KEY = 'sg_prompt_tooltip'
+
+/** Stored prompt tooltip toggle; only '1' is on, anything else or unreadable is off. Never throws. */
+export function loadPromptTooltip(): boolean {
+  try {
+    return localStorage.getItem(PROMPT_TOOLTIP_STORAGE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function savePromptTooltip(on: boolean): void {
+  try {
+    localStorage.setItem(PROMPT_TOOLTIP_STORAGE_KEY, on ? '1' : '0')
+  } catch {
+    // Storage blocked or full: the choice still applies for this session.
+  }
+}
+
 interface Conflict {
   styleA: string
   styleB: string
@@ -521,6 +541,8 @@ interface StylesStore {
   collapsedCategories: Set<string>
   themeMode: ThemeMode
   viewMode: ViewMode
+  /** Prompt tooltip on tiles (issue #109); off by default. */
+  promptTooltip: boolean
   /** Favorite style row keys (styleRowKey) persisted in data/favorites.json. */
   favorites: Set<string>
   /** True after the first server hydrate (migrate-once + load) finishes. */
@@ -563,6 +585,8 @@ interface StylesStore {
   setThemeMode: (mode: ThemeMode) => void
   /** Switch Grid / Gallery and remember it in localStorage (sg_view_mode). */
   setViewMode: (mode: ViewMode) => void
+  /** Turn the prompt tooltip on or off and remember it in localStorage (sg_prompt_tooltip). */
+  setPromptTooltip: (on: boolean) => void
   toggleCollapse: (cat: string) => void
   selectAllInCategory: (cat: string) => void
   toggleStyle: (style: Style) => void
@@ -727,6 +751,7 @@ export const useStylesStore = create<StylesStore>((set, get) => ({
   collapsedCategories: new Set(),
   themeMode: 'dark',
   viewMode: loadViewMode(),
+  promptTooltip: loadPromptTooltip(),
   favorites: new Set(),
   favoritesHydrated: false,
   presets: {},
@@ -879,6 +904,10 @@ export const useStylesStore = create<StylesStore>((set, get) => ({
   setViewMode: (viewMode) => {
     saveViewMode(viewMode)
     set({ viewMode })
+  },
+  setPromptTooltip: (promptTooltip) => {
+    savePromptTooltip(promptTooltip)
+    set({ promptTooltip })
   },
   toggleCollapse: (cat) => set((s) => {
     const next = new Set(s.collapsedCategories)

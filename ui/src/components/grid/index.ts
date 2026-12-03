@@ -40,6 +40,11 @@ export {
   galleryCardWidthPx,
   galleryCardHeightPx,
   galleryRowHeightPx,
+  PROMPT_TIP_SHOW_DELAY_MS,
+  PROMPT_TIP_SWITCH_GRACE_MS,
+  PROMPT_CARD_WIDTH_PX,
+  POSITIVE_PREVIEW_MAX_CHARS,
+  NEGATIVE_PREVIEW_MAX_CHARS,
 } from './constants'
 export { VirtualStyleGrid, type VirtualStyleGridProps } from './VirtualStyleGrid'
 export { GridScroller } from './GridScroller'

@@ -355,4 +355,43 @@ describe('one-row header', () => {
       expect(tipShown('Gallery')).toBe(true)
     })
   })
+
+  describe('prompt tooltip toggle (issue #109)', () => {
+    const toggle = () => headerButton('Show prompt on hover')
+
+    afterEach(() => {
+      localStorage.removeItem('sg_prompt_tooltip')
+      useStylesStore.setState({ promptTooltip: false })
+    })
+
+    it('sits between the View toggle and Clear, off by default', () => {
+      const before = (a: Element, b: Element) =>
+        Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+      const view = header().querySelector('[role="radiogroup"]')!
+      expect(toggle()).toBeTruthy()
+      expect(toggle().querySelector('svg.lucide-message-square-text')).not.toBeNull()
+      expect(before(view, toggle())).toBe(true)
+      expect(before(toggle(), headerButton('Clear prompts and selection'))).toBe(true)
+      expect(toggle().getAttribute('aria-pressed')).toBe('false')
+    })
+
+    it('aria-pressed follows the store; a click toggles and persists under sg_prompt_tooltip', async () => {
+      await act(async () => toggle().click())
+      expect(useStylesStore.getState().promptTooltip).toBe(true)
+      expect(toggle().getAttribute('aria-pressed')).toBe('true')
+      expect(toggle().className).toContain('bg-sg-accent/15')
+      expect(localStorage.getItem('sg_prompt_tooltip')).toBe('1')
+      await act(async () => toggle().click())
+      expect(useStylesStore.getState().promptTooltip).toBe(false)
+      expect(toggle().getAttribute('aria-pressed')).toBe('false')
+      expect(localStorage.getItem('sg_prompt_tooltip')).toBe('0')
+      await act(async () => useStylesStore.setState({ promptTooltip: true }))
+      expect(toggle().getAttribute('aria-pressed')).toBe('true')
+    })
+
+    it('has a hover tooltip with its label', async () => {
+      await hover(toggle())
+      expect(tooltipTexts()).toContain('Show prompt on hover')
+    })
+  })
 })

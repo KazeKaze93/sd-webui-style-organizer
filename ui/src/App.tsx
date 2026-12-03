@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Import, History, MoreHorizontal, Plus, Globe,
-  Palette, Maximize2, Minimize2, X, Eraser,
+  Palette, Maximize2, Minimize2, X, Eraser, MessageSquareText,
 } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { onHostMessage, sendToHost } from './bridge'
@@ -27,6 +27,7 @@ import {
   TooltipTrigger,
 } from './components/ui/tooltip'
 import { closeTopLayer, hasOpenLayer } from './lib/layerStack'
+import { hidePromptTip } from './lib/tileExpand'
 import { cn } from './lib/utils'
 import { styleGridPost } from './lib/styleGridFetch'
 import { applyThemeMode, appliedThemeMode } from './lib/themeMode'
@@ -80,6 +81,10 @@ const SEARCH_MIN_WIDTH_PX = 110
  * row down to the host's PANEL_MIN_WIDTH (600px). Raised from 719 (Grid /
  * Gallery toggle) and from 759 (header Clear): the widest case (LoRA view +
  * globe + a 24ch source label) no longer fits in wide mode below 800px.
+ * Counted with the prompt tooltip toggle (32px + the 12px header gap, #109):
+ * at 800px the widest case leaves the source dropdown at its 12ch floor
+ * (measured 96px against 95.5px), search at SEARCH_MIN_WIDTH_PX, no overflow.
+ * Another header button needs a higher breakpoint.
  * Tailwind only emits literal utilities, so the classes spell it out as
  * `max-[799px]:`; keep them in step with this value.
  */
@@ -184,6 +189,8 @@ export default function App() {
     showToast,
     presetsCorrupt,
     setThemeMode,
+    promptTooltip,
+    setPromptTooltip,
   } = useStylesStore(
     useShallow((s) => ({
       setStyles: s.setStyles,
@@ -194,6 +201,8 @@ export default function App() {
       showToast: s.showToast,
       presetsCorrupt: s.presetsCorrupt,
       setThemeMode: s.setThemeMode,
+      promptTooltip: s.promptTooltip,
+      setPromptTooltip: s.setPromptTooltip,
     })),
   )
 
@@ -356,6 +365,12 @@ export default function App() {
           e.stopPropagation()
           return
         }
+        // A visible prompt card (#109) goes first; the next Escape closes the panel.
+        if (hidePromptTip()) {
+          e.preventDefault()
+          e.stopPropagation()
+          return
+        }
         if (clearSearchField(searchRootRef.current)) {
           e.preventDefault()
           e.stopPropagation()
@@ -419,6 +434,15 @@ export default function App() {
         </div>
         <TooltipProvider>
           <ViewModeToggle />
+          {/* Prompt tooltip on tiles (issue #109), off by default. */}
+          <span className="shrink-0 inline-flex" data-sg-prompt-tooltip-toggle="true">
+            <ToolBtn
+              icon={MessageSquareText}
+              label="Show prompt on hover"
+              active={promptTooltip}
+              onClick={() => setPromptTooltip(!promptTooltip)}
+            />
+          </span>
           <div className="flex items-center gap-1.5 shrink-0 ml-auto">
             {/* Host clearAll(): empties the positive and negative prompt fields and
                 the selection. Always enabled: the prompts can hold text with

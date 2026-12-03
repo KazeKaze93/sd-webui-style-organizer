@@ -257,7 +257,8 @@ describe('prompt tooltip on tiles (issue #109)', () => {
       expect(overlays()[0].style.top).toBe(`${rowTop + CARD_HEIGHT_NORMAL_PX - 120}px`)
     })
 
-    it('on: scroll, context menu and Escape take the card down; touch never shows it', async () => {
+    // Escape is handled by App (it must not also close the panel): App.promptTipEscape.test.tsx.
+    it('on: scroll and context menu take the card down; the grid itself ignores Escape; touch never shows it', async () => {
       await renderGrid()
       await hover(tile('Short'))
       await wait(PROMPT_TIP_SHOW_DELAY_MS)
@@ -282,7 +283,7 @@ describe('prompt tooltip on tiles (issue #109)', () => {
       await act(async () => {
         window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
       })
-      expect(overlays()).toHaveLength(0)
+      expect(overlays()).toHaveLength(1)
 
       await leave(tile('Four'), grid())
       await hover(tile('Five'), 'touch')

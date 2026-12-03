@@ -27,6 +27,7 @@ import {
   TooltipTrigger,
 } from './components/ui/tooltip'
 import { closeTopLayer, hasOpenLayer } from './lib/layerStack'
+import { hidePromptTip } from './lib/tileExpand'
 import { cn } from './lib/utils'
 import { styleGridPost } from './lib/styleGridFetch'
 import { applyThemeMode, appliedThemeMode } from './lib/themeMode'
@@ -360,6 +361,12 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (hasOpenLayer() && closeTopLayer()) {
+          e.preventDefault()
+          e.stopPropagation()
+          return
+        }
+        // A visible prompt card (#109) goes first; the next Escape closes the panel.
+        if (hidePromptTip()) {
           e.preventDefault()
           e.stopPropagation()
           return

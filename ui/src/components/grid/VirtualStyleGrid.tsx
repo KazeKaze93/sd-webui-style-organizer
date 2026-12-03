@@ -31,7 +31,6 @@ import {
   clearTileFocus,
   clearTileHover,
   getHoverTile,
-  hidePromptTip,
   setPromptTipEnabled,
   setTileFocus,
   setTileHover,
@@ -495,16 +494,6 @@ export const VirtualStyleGrid = memo(function VirtualStyleGrid({
   useEffect(() => {
     setPromptTipEnabled(promptTooltip)
   }, [promptTooltip])
-
-  // Escape takes a visible prompt card down. No stopPropagation / preventDefault:
-  // the panel's own Escape handling runs as before.
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') hidePromptTip()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
 
   // Rows are rebuilt on any store change (a favorite toggle too). Only a change in
   // which styles sit in which rows counts as a new layout.

@@ -20,6 +20,7 @@ import { BottomPanel } from './components/BottomPanel'
 import { BatchAnnouncer } from './components/BatchAnnouncer'
 import { Toast } from './components/Toast'
 import { MenuItem, ViewportFixedMenu } from './components/ViewportFixedMenu'
+import { MenuDivider } from './components/MenuDivider'
 import {
   Tooltip,
   TooltipContent,
@@ -28,6 +29,7 @@ import {
 } from './components/ui/tooltip'
 import { closeTopLayer, hasOpenLayer } from './lib/layerStack'
 import { hidePromptTip } from './lib/tileExpand'
+import { useHeaderNarrow } from './lib/useHeaderNarrow'
 import { cn } from './lib/utils'
 import { styleGridPost } from './lib/styleGridFetch'
 import { applyThemeMode, appliedThemeMode } from './lib/themeMode'
@@ -74,21 +76,8 @@ const LEGACY_WINDOWED_SIZE_KEY = 'sg_windowed_size'
 /** Search is the primary tool: it grows (flex-1) but never collapses below this. */
 const SEARCH_MIN_WIDTH_PX = 110
 
-/**
- * Header breakpoint (iframe width == panel width: the iframe fills the host
- * panel). At or below it the "Style Grid" text becomes sr-only and the tab
- * badge is hidden (and the gap before Close shrinks), so the header stays one
- * row down to the host's PANEL_MIN_WIDTH (600px). Raised from 719 (Grid /
- * Gallery toggle) and from 759 (header Clear): the widest case (LoRA view +
- * globe + a 24ch source label) no longer fits in wide mode below 800px.
- * Counted with the prompt tooltip toggle (32px + the 12px header gap, #109):
- * at 800px the widest case leaves the source dropdown at its 12ch floor
- * (measured 96px against 95.5px), search at SEARCH_MIN_WIDTH_PX, no overflow.
- * Another header button needs a higher breakpoint.
- * Tailwind only emits literal utilities, so the classes spell it out as
- * `max-[799px]:`; keep them in step with this value.
- */
-export const HEADER_NARROW_MAX_PX = 799
+/** Breakpoint and its notes live in lib/headerLayout.ts; re-exported for tests. */
+export { HEADER_NARROW_MAX_PX } from './lib/headerLayout'
 
 /** Gap between the More button and the top of its menu. */
 const MORE_MENU_OFFSET_PX = 4
@@ -176,6 +165,8 @@ export default function App() {
     restoreFocusTo: HTMLElement
   } | null>(null)
   const searchRootRef = useRef<HTMLDivElement>(null)
+  // At or below HEADER_NARROW_MAX_PX the prompt toggle lives in the More menu (#109).
+  const narrow = useHeaderNarrow()
   const [loraFetchStatus, setLoraFetchStatus] = useState<{
     status: string; done: number; total: number; errors: number
   } | null>(null)
@@ -434,15 +425,17 @@ export default function App() {
         </div>
         <TooltipProvider>
           <ViewModeToggle />
-          {/* Prompt tooltip on tiles (issue #109), off by default. */}
-          <span className="shrink-0 inline-flex" data-sg-prompt-tooltip-toggle="true">
-            <ToolBtn
-              icon={MessageSquareText}
-              label="Show prompt on hover"
-              active={promptTooltip}
-              onClick={() => setPromptTooltip(!promptTooltip)}
-            />
-          </span>
+          {/* Prompt tooltip on tiles (issue #109), off by default; in More when narrow. */}
+          {!narrow && (
+            <span className="shrink-0 inline-flex" data-sg-prompt-tooltip-toggle="true">
+              <ToolBtn
+                icon={MessageSquareText}
+                label="Show prompt on hover"
+                active={promptTooltip}
+                onClick={() => setPromptTooltip(!promptTooltip)}
+              />
+            </span>
+          )}
           <div className="flex items-center gap-1.5 shrink-0 ml-auto">
             {/* Host clearAll(): empties the positive and negative prompt fields and
                 the selection. Always enabled: the prompts can hold text with
@@ -534,6 +527,22 @@ export default function App() {
               <History className="h-3.5 w-3.5 shrink-0" aria-hidden />
               Backup &amp; restore…
             </MenuItem>
+            {narrow && (
+              <>
+                <MenuDivider />
+                <MenuItem
+                  className="flex items-center gap-2"
+                  checked={promptTooltip}
+                  onSelect={() => {
+                    setMoreMenu(null)
+                    setPromptTooltip(!promptTooltip)
+                  }}
+                >
+                  <MessageSquareText className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  Show prompt on hover
+                </MenuItem>
+              </>
+            )}
           </ViewportFixedMenu>
         )}
       </div>

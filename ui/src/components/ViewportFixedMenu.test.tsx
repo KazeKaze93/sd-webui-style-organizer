@@ -202,3 +202,64 @@ describe('ViewportFixedMenu', () => {
     expect(onSelect).toHaveBeenCalled()
   })
 })
+
+describe('MenuItem checked', () => {
+  it('a MenuItem without checked stays role=menuitem with no aria-checked or check slot', () => {
+    act(() => {
+      root!.render(
+        <ViewportFixedMenu x={10} y={10} onClose={vi.fn()}>
+          <MenuItem onSelect={vi.fn()}>Plain</MenuItem>
+        </ViewportFixedMenu>,
+      )
+    })
+    const item = document.querySelector('[role="menu"] button')!
+    expect(item.getAttribute('role')).toBe('menuitem')
+    expect(item.hasAttribute('aria-checked')).toBe(false)
+    expect(item.querySelector('[data-sg-menu-check]')).toBeNull()
+  })
+
+  it('checked renders menuitemcheckbox with aria-checked and a reserved check slot', () => {
+    act(() => {
+      root!.render(
+        <ViewportFixedMenu x={10} y={10} onClose={vi.fn()}>
+          <MenuItem checked={false} onSelect={vi.fn()}>Off</MenuItem>
+          <MenuItem checked onSelect={vi.fn()}>On</MenuItem>
+        </ViewportFixedMenu>,
+      )
+    })
+    const [off, on] = [...document.querySelectorAll('[role="menuitemcheckbox"]')]
+    expect(off.getAttribute('aria-checked')).toBe('false')
+    expect(on.getAttribute('aria-checked')).toBe('true')
+    expect(off.querySelector('[data-sg-menu-check]')).not.toBeNull()
+    expect(off.querySelector('[data-sg-menu-check] svg')).toBeNull()
+    expect(on.querySelector('[data-sg-menu-check] svg.lucide-check')).not.toBeNull()
+  })
+
+  it('arrow keys move focus across a mix of menuitem and menuitemcheckbox', () => {
+    act(() => {
+      root!.render(
+        <ViewportFixedMenu x={10} y={10} onClose={vi.fn()}>
+          <MenuItem onSelect={vi.fn()}>Alpha</MenuItem>
+          <MenuItem checked={false} onSelect={vi.fn()}>Check</MenuItem>
+          <MenuItem onSelect={vi.fn()}>Bravo</MenuItem>
+        </ViewportFixedMenu>,
+      )
+    })
+    const menu = document.querySelector('[role="menu"]') as HTMLElement
+    const press = (key: string) =>
+      act(() => {
+        menu.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+      })
+    expect(document.activeElement?.textContent).toBe('Alpha')
+    press('ArrowDown')
+    expect(document.activeElement?.getAttribute('role')).toBe('menuitemcheckbox')
+    expect(document.activeElement?.textContent).toBe('Check')
+    expect((document.activeElement as HTMLElement).tabIndex).toBe(0)
+    press('ArrowDown')
+    expect(document.activeElement?.textContent).toBe('Bravo')
+    press('ArrowUp')
+    expect(document.activeElement?.textContent).toBe('Check')
+    press('End')
+    expect(document.activeElement?.textContent).toBe('Bravo')
+  })
+})

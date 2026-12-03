@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - **Prompt on hover** ([#109](https://github.com/KazeKaze93/sd-webui-style-organizer/issues/109)): a **Show prompt on hover** switch in the header, off by default. When on, resting on a tile (or reaching it with the keyboard) shows a card with the style's name, pack, the start of its prompt and of its negative prompt; in the gallery it opens under the tile. Escape hides the card before it closes the panel. The choice is remembered in this browser.
 
+### Fixed
+
+- **Header at narrow panel widths:** below 800 px the Show prompt on hover switch is a checkbox item in the **⋯ More** menu, so the source dropdown is no longer covered by the search field (it was at the 600 px minimum width in the LoRA view).
+
 ## [5.6.0] - 2026-11-29
 
 ### Added

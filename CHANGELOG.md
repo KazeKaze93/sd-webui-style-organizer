@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Prompt on hover** ([#109](https://github.com/KazeKaze93/sd-webui-style-organizer/issues/109)): a **Show prompt on hover** switch in the header, off by default. When on, resting on a tile (or reaching it with the keyboard) shows a card with the style's name, pack, the start of its prompt and of its negative prompt; in the gallery it opens under the tile. Escape hides the card before it closes the panel. The choice is remembered in this browser.
+
 ## [5.6.0] - 2026-11-29
 
 ### Added

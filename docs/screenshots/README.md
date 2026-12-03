@@ -29,6 +29,8 @@ Keep the file names: `README.md` links them.
 | `search-autocomplete.png` | Search with suggestions |
 | `apply-and-reorder.png` | Selected styles and a wildcard in the tray |
 | `tile-expand.png` | A long name shown whole on hover |
+| `prompt-tooltip.png` | Prompt card on a grid tile (Show prompt on hover on) |
+| `prompt-tooltip-gallery.png` | Prompt card under a gallery tile |
 | `lora-view.png` | **🧬 LoRA** view, cards grouped by folder with titles |
 | `favorites-view.png` | **Favorites** view |
 | `favorites-in-category.png` | Stars on favorited tiles in a category |

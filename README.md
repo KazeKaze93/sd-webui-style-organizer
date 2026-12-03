@@ -13,6 +13,7 @@ It supports:
 - thumbnail generation/upload and cleanup tools
 - optional CivitAI title enrichment for LoRAs (manual fetch)
 - one-line grid tiles that show a long name whole on hover or keyboard focus
+- optional prompt preview on hover (off by default)
 
 See `CHANGELOG.md` for full release history.
 
@@ -116,6 +117,12 @@ The small tab badge in the panel header shows the active host context.
 **Long names:** grid tiles keep one line and cut a long name with an ellipsis. Hovering such a tile, or reaching it with Tab or the arrow keys, shows the tile with its whole name on top of its neighbours, without moving the grid; a name wider than the grid wraps. Clicks and right-clicks still go to the tile underneath. The gallery and slice-selection mode do not expand tiles.
 
 ![A long name shown whole on hover](docs/screenshots/tile-expand.png)
+
+**Prompt on hover (optional):** turn on **Show prompt on hover** (speech-bubble icon in the header, off by default; remembered in this browser). Resting on a tile, or reaching it with Tab or the arrow keys, then shows a small card after a short delay: the style's name, its pack, the start of its prompt and, in red, the start of its negative prompt. Moving to the next tile right away shows its card at once. In the gallery the card opens under the tile. Escape hides the card first; the next Escape closes the panel. Styles with an empty prompt and negative show no card.
+
+![Prompt card on hover in the grid](docs/screenshots/prompt-tooltip.png)
+
+![Prompt card under a gallery tile](docs/screenshots/prompt-tooltip-gallery.png)
 
 ### 3) All Sources and duplicate names (source picker)
 - With **All Sources** selected, the grid shows **one card per style name** even if that name appears in several CSV files.
@@ -270,6 +277,7 @@ Thumbnail images are loaded via `GET /style_grid/thumbnail?name=…&source=…` 
 |---|---|
 | ⋯ More → Backup & restore… | Opens the **Backup / Restore** modal. **Create backup** writes a timestamped snapshot under the user-data `backups/` folder (folder + `.zip`) of loaded style CSVs plus `presets.json`, `category_order.json`, `favorites.json`, and `recent.json` when present. Keeps directory distinction (`styles/` vs `samples/` vs external paths) so same basenames do not overwrite each other. Thumbnails are **opt-in** via the modal checkbox **Include thumbnails (large)** (API body flag `include_thumbnails`). **Restore** picks a listed snapshot and creates an automatic safety backup of the current state first. Failures, HTTP errors, or “nothing to copy” are reported via toasts (see `docs/API.md` § `/backup` / `/restore`). |
 | ⋯ More → Import / Export… | Export/import styles, presets, **favorites**, and **recent**. Colliding names are skipped and listed in a toast; non-colliding styles are imported into a new CSV; presets still merge. |
+| Show prompt on hover | Turns the prompt card on tiles on or off (see **Prompt on hover** in §2). Off by default; remembered in this browser. |
 | New style | Creates a style in the **currently selected CSV**. Disabled until a specific (non–read-only) source is selected — tooltip explains why. |
 | Fetch LoRA titles | Visible **only** in the **🧬 LoRA** sidebar view. Opt-in: calls CivitAI’s public API using `modelId` already present in each LoRA’s local `.json` metadata; caches titles under user-data `lora_titles.json`. Rate-limited; reopen the panel after the run to see updated labels. |
 

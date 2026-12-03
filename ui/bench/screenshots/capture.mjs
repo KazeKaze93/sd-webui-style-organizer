@@ -450,6 +450,37 @@ const SHOTS = [
     },
   },
   {
+    name: 'prompt-tooltip',
+    platforms: ['webui'],
+    async run({ page, frame }) {
+      const toggle = frame.locator('[aria-label="Show prompt on hover"]')
+      await toggle.click()
+      await moveMouseAway(page)
+      await settle(page)
+      const c = card(frame, 'Golden Hour')
+      await c.hover()
+      await settle(page, 500)
+      const tip = frame.locator('[data-sg-tile-expanded]')
+      return { clip: await clipAround(page, [c, tip], 40) }
+    },
+  },
+  {
+    name: 'prompt-tooltip-gallery',
+    platforms: ['webui'],
+    async run({ page, frame }) {
+      await frame.locator('[data-sg-view-mode="gallery"]').click()
+      await frame.locator('[aria-label="Show prompt on hover"]').click()
+      await moveMouseAway(page)
+      await settle(page, 600)
+      const c = frame.locator('[data-sg-card]').nth(1)
+      await c.scrollIntoViewIfNeeded()
+      await c.hover()
+      await settle(page, 500)
+      const tip = frame.locator('[data-sg-gallery-prompt-tip]')
+      return { clip: await clipAround(page, [c, tip], 24) }
+    },
+  },
+  {
     name: 'gallery-view',
     async run({ page, frame }) {
       await frame.locator('[data-sg-view-mode="gallery"]').click()

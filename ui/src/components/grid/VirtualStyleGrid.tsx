@@ -405,6 +405,10 @@ export const VirtualStyleGrid = memo(function VirtualStyleGrid({
 
   const onGridKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLDivElement>) => {
+      // React bubbles events from portals (the card's editor dialog, menus) through
+      // the component tree: keys typed there are not grid navigation (issue #114).
+      if (!e.currentTarget.contains(e.target as Node)) return
+
       if (NAV_KEYS.has(e.key)) {
         const from = getFocusedCell() ?? firstFocusableCell(rowsRef.current)
         if (!from) return

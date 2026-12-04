@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
 import { act } from 'react'
+import { createPortal } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Style } from '../../bridge'
@@ -339,6 +340,50 @@ describe('VirtualStyleGrid virtualizes against the provided grid scroller', () =
     expect(grid().contains(document.activeElement)).toBe(true)
     expect(scroller().scrollTop).toBeLessThan(scrolledDown)
     expect(rowViewportTop(focusedRowEl())).toBeGreaterThanOrEqual(HEADER_H)
+  })
+
+  it('issue #114: keys typed in a portaled field (style editor) do not reach the grid', async () => {
+    // The card's editor dialog is a portal: React bubbles its key events through
+    // the component tree to the grid even though the textarea is outside it in the DOM.
+    await act(async () => {
+      root!.render(
+        <GridScroller data-testid="scroller" style={{ overflowY: 'auto' }}>
+          <VirtualStyleGrid
+            groups={groups}
+            collapsedCategories={new Set()}
+            windowed
+            onToggleCollapse={() => {}}
+            onSelectAll={() => {}}
+          >
+            {createPortal(<textarea data-testid="editor-field" />, document.body)}
+          </VirtualStyleGrid>
+        </GridScroller>,
+      )
+    })
+    await settle()
+    const firstCard = grid().querySelector<HTMLElement>('[data-sg-card]')!
+    act(() => {
+      firstCard.focus()
+    })
+    const field = document.querySelector<HTMLTextAreaElement>('[data-testid="editor-field"]')!
+    expect(grid().contains(field)).toBe(false)
+    act(() => {
+      field.focus()
+    })
+
+    const press = (key: string) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+      act(() => {
+        field.dispatchEvent(event)
+      })
+      return event
+    }
+    for (const key of [' ', 'Enter', 'ArrowDown', 'Home', 'End', 'PageDown']) {
+      expect(press(key).defaultPrevented).toBe(false)
+    }
+    await settle()
+    expect(firstCard.getAttribute('aria-pressed')).toBe('false')
+    expect(document.activeElement).toBe(field)
   })
 
   it('PageDown moves by one viewport of card rows, not by the whole list', async () => {

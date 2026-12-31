@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [5.7.1] - 2026-12-31
+
+### Fixed
+
+- **The grid opens with `--data-dir`**: with the extensions kept outside the WebUI's folder the panel stayed empty.
+- With `--gradio-auth`, reading styles, presets and backups asks for the WebUI login too, as writing already did.
+
 ## [5.7.0] - 2026-12-04
 
 ### Added

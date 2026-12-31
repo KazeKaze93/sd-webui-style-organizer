@@ -348,11 +348,17 @@ def test_gradio_auth_http_gates_ui_and_write(tmp_csv, monkeypatch, gradio_auth_c
         )
         assert anon_write.status_code != 200
 
+        reading = ("styles", "export", "presets", "favorites", "recent", "backups", "thumbnails/list")
+        for name in reading:
+            assert client.get("/style_grid/" + name).status_code == 401, name
+
         login = client.post(
             "/login",
             data={"username": "alice", "password": "secret"},
         )
         assert login.status_code == 200, login.text
+        for name in reading:
+            assert client.get("/style_grid/" + name).status_code == 200, name
         assert "access-token" in (login.headers.get("set-cookie") or "").lower() or any(
             "access-token" in (c or "") for c in login.cookies.keys()
         )

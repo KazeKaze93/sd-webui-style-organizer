@@ -13,7 +13,8 @@ import zipfile
 from pathlib import Path
 from urllib.parse import quote
 
-from fastapi import HTTPException, Request  # type: ignore[reportMissingImports]
+from fastapi import APIRouter, HTTPException, Request  # type: ignore[reportMissingImports]
+from fastapi.routing import APIRoute  # type: ignore[reportMissingImports]
 from fastapi.responses import (  # type: ignore[reportMissingImports]
     FileResponse,
     HTMLResponse,
@@ -996,6 +997,19 @@ def _register_host_module_routes(app):
     )
 
 
+class _LoggedInRoute(APIRoute):
+    """Asks for the WebUI login (--gradio-auth) on reading too: the styles and prompts are the user's."""
+
+    def get_route_handler(self):
+        from stylegrid.gradio_session import require_gradio_session
+        answer = super().get_route_handler()
+
+        async def asked(request: Request):
+            return require_gradio_session(request) or await answer(request)
+
+        return asked
+
+
 def register_api(demo, app):
     """
     Register all Style Grid API groups on FastAPI app.
@@ -1004,13 +1018,15 @@ def register_api(demo, app):
     notable exceptions include `/styles` ETag 304 and `/thumbnail` 404.
     """
     install_write_auth(app)
-    _register_style_routes(app)
-    _register_preset_routes(app)
-    _register_favorites_recent_routes(app)
-    _register_crud_routes(app)
-    _register_thumbnail_routes(app)
-    _register_lora_routes(app)
-    _register_ui_routes(app)
+    router = APIRouter(route_class=_LoggedInRoute)
+    _register_style_routes(router)
+    _register_preset_routes(router)
+    _register_favorites_recent_routes(router)
+    _register_crud_routes(router)
+    _register_thumbnail_routes(router)
+    _register_lora_routes(router)
+    _register_ui_routes(router)
+    app.include_router(router)
     _register_host_module_routes(app)
     try:
         migrate_presets_source_ids_once()

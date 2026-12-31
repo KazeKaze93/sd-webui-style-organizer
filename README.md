@@ -369,7 +369,7 @@ Quality checks run locally via `.githooks/pre-push` (no GitHub Actions). After c
 
 ### Remote / share access
 
-When Forge is started with `--listen` or `--share`, mutating Style Grid API routes require a per-session `X-StyleGrid-Token` (injected into the iframe HTML). With `--gradio-auth`, `GET /style_grid/ui` and those write routes also require a Gradio login cookie (`access-token` / `access-token-unsecure` on Gradio 3.x). Prefer `--gradio-auth` whenever the UI is reachable beyond localhost. Details: `docs/DEVELOPMENT.md` § Write-route / Gradio auth.
+When Forge is started with `--listen` or `--share`, mutating Style Grid API routes require a per-session `X-StyleGrid-Token` (injected into the iframe HTML). With `--gradio-auth`, every `/style_grid/*` API route also requires a Gradio login cookie (`access-token` / `access-token-unsecure` on Gradio 3.x). Prefer `--gradio-auth` whenever the UI is reachable beyond localhost. Details: `docs/DEVELOPMENT.md` § Write-route / Gradio auth.
 
 Corrupt `presets.json` (or similar data files) returns HTTP **409** and refuses overwrite; restore from the sibling `.bak` before saving again.
 

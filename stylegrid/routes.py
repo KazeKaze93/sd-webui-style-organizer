@@ -11,6 +11,7 @@ import re
 import time
 import zipfile
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import HTTPException, Request  # type: ignore[reportMissingImports]
 from fastapi.responses import (  # type: ignore[reportMissingImports]
@@ -931,6 +932,17 @@ def _register_lora_routes(app):
         return title_fetch_manager.get_status()
 
 
+def _ui_files_base() -> str:
+    """
+    Where the WebUI serves ui/dist: by the path from its own folder, and by the whole
+    path when the extensions lie elsewhere (--data-dir). There the grid opened empty.
+    """
+    ext_dir = Path(os.path.abspath(__file__)).parent.parent
+    dist = Path("extensions") / ext_dir.name / "ui" / "dist"
+    base = dist if (dist / "index.html").is_file() else ext_dir / "ui" / "dist"
+    return "/file=" + quote(base.as_posix(), safe="/:")
+
+
 def _get_ui_html() -> str:
     """
     Load built UI index.html and rewrite every relative asset URL (src/href="./...")
@@ -939,7 +951,7 @@ def _get_ui_html() -> str:
     html_path = Path(__file__).parent.parent / "ui" / "dist" / "index.html"
     html = html_path.read_text(encoding="utf-8")
     v = str(int(time.time()))
-    base = "/file=extensions/sd-webui-style-organizer/ui/dist"
+    base = _ui_files_base()
     pattern = re.compile(
         r'(?P<attr>\b(?:src|href))=(?P<q>["\'])(?P<path>\./[^"\']+)(?P=q)',
         re.IGNORECASE,
